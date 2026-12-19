@@ -24,6 +24,10 @@ android {
         main.java.srcDir "../../android-core/src/main/kotlin"
         main.assets.srcDir "../../engine"
     }
+    packaging {
+        // Android uses LuaJ directly and has no Java scripting service loader.
+        resources.excludes += "META-INF/services/javax.script.ScriptEngineFactory"
+    }
 }
 flutter { source "../.." }
 dependencies {
