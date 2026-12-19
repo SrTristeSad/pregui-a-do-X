@@ -61,6 +61,7 @@ sleep 3
 if vpn_active; then
     echo "O botão removeu a solicitação de início, mas o túnel continuou ativo."
     adb shell dumpsys activity services "$app" > "$base/logs/stop-button-services.txt"
+    if [[ "${REQUIRE_STOP_BUTTON:-0}" == 1 ]]; then exit 1; fi
     adb shell am force-stop "$app"
     for attempt in $(seq 1 20); do
         if ! vpn_active; then break; fi
