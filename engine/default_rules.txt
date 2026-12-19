@@ -1,0 +1,18 @@
+! Lista inicial de domínios de anúncios e medição.
+||doubleclick.net^
+||googlesyndication.com^
+||googleadservices.com^
+||adservice.google.com^
+||app-measurement.com^
+||adsrvr.org^
+||adnxs.com^
+||criteo.com^
+||criteo.net^
+||pubmatic.com^
+||openx.net^
+||rubiconproject.com^
+||adform.net^
+||scorecardresearch.com^
+||quantserve.com^
+||hotjar.com^
+||hotjar.io^

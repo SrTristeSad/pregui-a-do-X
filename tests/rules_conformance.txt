@@ -1,0 +1,48 @@
+# Shared conformance cases for engine/domain_filter.lua and the Kotlin DomainFilter.
+# Format: action | input | expected
+#   import: expected is true (rule added) or false (rule ignored or rejected)
+#   check:  expected is blocked, allowed, exception or invalid
+# Rows run in order on one filter, so all import rows come before the check rows.
+
+import | ||ads.example.org^ | true
+import | @@||safe.ads.example.org^ | true
+import | 0.0.0.0 tracker.example.org | true
+import | 127.0.0.1 hosts.example.org | true
+import | 0.0.0.0 inline.example.org # comentario no fim | true
+import | plain.example.net | true
+import | ||under_score.example.org^ | true
+import | ! Title: comentario ABP | false
+import | # comentario hosts | false
+import |  | false
+import | ||example.org^$script | false
+import | example.org##.ad | false
+import | ||bad..example.org^ | false
+import | ||-bad.example.org^ | false
+import | 1.2.3.4 | false
+import | 0.0.0.0 0.0.0.0 | false
+import | localhost | false
+import | 0.0.0.0 | false
+
+check | ADS.EXAMPLE.ORG. | blocked
+check | a.ads.example.org | blocked
+check | ads.example.org | blocked
+check | safe.ads.example.org | exception
+check | x.safe.ads.example.org | exception
+check | notads.example.org | allowed
+check | example.org | allowed
+check | org | allowed
+check | tracker.example.org | blocked
+check | inline.example.org | blocked
+check | hosts.example.org | blocked
+check | plain.example.net | blocked
+check | sub.plain.example.net | blocked
+check | example.net | allowed
+check | under_score.example.org | blocked
+check | _dmarc.example.org | allowed
+check | 1.2.3.4 | allowed
+check | bad..example.org | invalid
+check | a.. | invalid
+check | -bad.example.org | invalid
+check | ads.exämple.org | invalid
+check |  | invalid
+check | tracKer.example.org | invalid
