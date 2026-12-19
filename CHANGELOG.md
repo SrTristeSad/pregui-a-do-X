@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Preserva as funções carregadas por reflexão pelo LuaJ no APK otimizado.
+- Encerra o túnel e remove a notificação ao desativar a proteção.
+
 ## 0.1.0
 
 - Aplicativo Android com interface Flutter em português, serviço de VPN DNS em Kotlin e motor Lua integrado.

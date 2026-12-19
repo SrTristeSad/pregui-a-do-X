@@ -37,7 +37,7 @@ class ProtectionService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action != START) {
-            stopSelf()
+            stopProtection()
             return START_NOT_STICKY
         }
         if (session == null) startProtection()
@@ -60,19 +60,28 @@ class ProtectionService : VpnService() {
     private fun fail(error: Exception) {
         Log.w("PreguicaDoX", "Falha ao manter a VPN DNS", error)
         ProtectionState.error = "A VPN foi encerrada. Verifique a autorização e tente ativá-la novamente."
-        stopSelf()
+        stopProtection()
     }
 
     override fun onRevoke() {
-        main.post { stopSelf() }
+        main.post { stopProtection() }
     }
 
     override fun onDestroy() {
+        clearProtection()
+        super.onDestroy()
+    }
+
+    private fun stopProtection() {
+        clearProtection()
+        stopSelf()
+    }
+
+    private fun clearProtection() {
         session?.close()
         session = null
         stopForeground(STOP_FOREGROUND_REMOVE)
-        report("off")
-        super.onDestroy()
+        if (ProtectionState.status != "off") report("off")
     }
 
     private fun report(status: String) {

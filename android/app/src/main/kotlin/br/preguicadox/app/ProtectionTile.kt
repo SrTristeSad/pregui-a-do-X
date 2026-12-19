@@ -28,7 +28,7 @@ class ProtectionTile : TileService() {
     override fun onClick() {
         super.onClick()
         if (ProtectionState.status == "on") {
-            stopService(Intent(this, ProtectionService::class.java))
+            startService(Intent(this, ProtectionService::class.java).setAction(ProtectionService.STOP))
         } else if (ProtectionState.status == "off") {
             if (VpnService.prepare(this) == null) {
                 startForegroundService(Intent(this, ProtectionService::class.java).setAction(ProtectionService.START))

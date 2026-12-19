@@ -25,7 +25,10 @@ class MainActivity : FlutterActivity() {
                         requestProtection()
                         result.success(null)
                     }
-                    "stop" -> result.success(stopService(Intent(this, ProtectionService::class.java)))
+                    "stop" -> {
+                        startService(Intent(this, ProtectionService::class.java).setAction(ProtectionService.STOP))
+                        result.success(null)
+                    }
                     "rules" -> result.success(prefs.getString(RULES_KEY, ""))
                     "saveRules" -> {
                         val rules = call.arguments as? String
