@@ -7,7 +7,8 @@ bt="$sdk/build-tools/35.0.0"
 api="$sdk/platforms/android-35/android.jar"
 mkdir -p "$probe/classes" "$probe/dex"
 javac --release 8 -cp "$api" -d "$probe/classes" "$probe/src/DnsProbe.java"
-"$bt/d8" --min-api 26 --lib "$api" --output "$probe/dex" "$probe/classes/br/preguicadox/dnsprobe/DnsProbe.class"
+mapfile -t classes < <(find "$probe/classes" -name '*.class' -print | sort)
+"$bt/d8" --min-api 26 --lib "$api" --output "$probe/dex" "${classes[@]}"
 "$bt/aapt2" link -I "$api" --manifest "$probe/AndroidManifest.xml" -o "$probe/probe-unsigned.apk"
 (cd "$probe/dex" && zip -q -u "$probe/probe-unsigned.apk" classes.dex)
 if ! test -s "$probe/probe.keystore"; then

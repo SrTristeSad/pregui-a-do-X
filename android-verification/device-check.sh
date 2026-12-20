@@ -31,7 +31,7 @@ adb shell am instrument -w -e mode vpn "$probe" | tee "$base/logs/vpn.txt"
 probe_status=${PIPESTATUS[0]}
 set -e
 adb shell logcat -d -b all -v threadtime > "$base/logs/logcat.txt"
-rg -i 'FATAL EXCEPTION|AndroidRuntime|Process.*br\.preguicadox|PreguicaDoX|Fatal signal|OutOfMemory' \
+grep -Ei 'FATAL EXCEPTION|AndroidRuntime|Process.*br\.preguicadox|PreguicaDoX|Fatal signal|OutOfMemory' \
     "$base/logs/logcat.txt" | tail -100 > "$base/logs/errors.txt" || true
 if [[ "$probe_status" != 0 ]]; then
     cat "$base/logs/errors.txt" >&2
