@@ -96,7 +96,7 @@ public final class DnsProbe extends Instrumentation {
             DatagramPacket packet = new DatagramPacket(response, response.length);
             socket.receive(packet);
             if (packet.getLength() < 12 || (response[2] & 128) == 0 ||
-                (response[0] & 255) * 256 + (response[1] & 255) != id) return -2;
+                (response[0] & 255) * 256 + (response[1] & 255) != id) return new DnsAnswer(-2, 0, 0, 0);
             int rcode = response[3] & 15;
             int questions = (response[4] & 255) * 256 + (response[5] & 255);
             int answers = (response[6] & 255) * 256 + (response[7] & 255);

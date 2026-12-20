@@ -42,9 +42,10 @@ collect() {
     date -u +'%FT%TZ' >> "$base/logs/$label-time.txt"
     adb shell dumpsys batterystats "$app" > "$base/logs/$label-battery.txt"
     adb shell dumpsys meminfo "$app" > "$base/logs/$label-memory.txt"
+    adb shell dumpsys meminfo "$app:vpn" > "$base/logs/$label-vpn-memory.txt"
     adb shell dumpsys power > "$base/logs/$label-power.txt"
     adb shell dumpsys activity services "$app" > "$base/logs/$label-services.txt"
-    for log in "$base/logs/$label-time.txt" "$base/logs/$label-battery.txt" "$base/logs/$label-memory.txt"; do
+    for log in "$base/logs/$label-time.txt" "$base/logs/$label-battery.txt" "$base/logs/$label-memory.txt" "$base/logs/$label-vpn-memory.txt"; do
         echo "== $(basename "$log") =="
         grep -Ei 'CPU|partial wake|TOTAL PSS|TOTAL SWAP PSS|^[[:digit:]]{4}-|Screen off|Estimated power|foreground service|Uid ' "$log" | head -30 || true
     done
