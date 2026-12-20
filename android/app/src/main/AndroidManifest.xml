@@ -14,7 +14,7 @@
             </intent-filter>
         </activity>
         <meta-data android:name="flutterEmbedding" android:value="2"/>
-        <service android:name=".ProtectionService" android:exported="true"
+        <service android:name=".ProtectionService" android:process=":vpn" android:exported="true"
             android:permission="android.permission.BIND_VPN_SERVICE"
             android:foregroundServiceType="specialUse">
             <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
@@ -26,5 +26,6 @@
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
         </service>
+        <receiver android:name=".ProtectionStateReceiver" android:exported="false"/>
     </application>
 </manifest>

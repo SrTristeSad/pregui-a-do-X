@@ -48,3 +48,10 @@
 - README com o estado real, formato das regras, requisitos da camada Android
   (exclusão da própria VPN) e limitações conhecidas.
 - Removida a afirmação de que as regras Lua eram "compiladas".
+# 0.1.2
+
+- Trocado o upstream DNS para AdGuard DNS padrão, que filtra anúncios e rastreadores sem bloquear sites adultos.
+- Removido o runtime LuaJ da execução Android; o núcleo Kotlin aplica as mesmas regras e os testes Lua permanecem no projeto.
+- Isolado o serviço VPN em um processo próprio para que a interface Flutter não permaneça na memória só para manter a proteção ativa.
+- Estado e contador da proteção agora são compartilhados entre processos pelas preferências Android.
+

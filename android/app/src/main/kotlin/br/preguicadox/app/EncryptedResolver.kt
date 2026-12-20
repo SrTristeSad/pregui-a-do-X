@@ -14,12 +14,12 @@ import okhttp3.RequestBody.Companion.toRequestBody
 
 internal class EncryptedResolver : DnsUpstream, AutoCloseable {
     private val mediaType = "application/dns-message".toMediaType()
-    private val addresses = listOf("9.9.9.9", "2620:fe::fe", "149.112.112.112", "2620:fe::9")
+    private val addresses = listOf("94.140.14.14", "94.140.15.15", "2a10:50c0::ad1:ff", "2a10:50c0::ad2:ff")
         .map { InetAddress.getByName(it) }
     private val client = OkHttpClient.Builder()
         .dns(object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
-                if (hostname != "dns.quad9.net") throw UnknownHostException(hostname)
+                if (hostname != "dns.adguard-dns.com") throw UnknownHostException(hostname)
                 return addresses
             }
         })
@@ -31,7 +31,7 @@ internal class EncryptedResolver : DnsUpstream, AutoCloseable {
         .build()
 
     override fun resolve(query: ByteArray): ByteArray {
-        val request = Request.Builder().url("https://dns.quad9.net/dns-query")
+        val request = Request.Builder().url("https://dns.adguard-dns.com/dns-query")
             .header("Accept", mediaType.toString())
             .post(query.toRequestBody(mediaType))
             .build()

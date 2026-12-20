@@ -17,9 +17,9 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "state" -> result.success(mapOf(
-                        "status" to ProtectionState.status,
-                        "blocked" to ProtectionState.blocked.get(),
-                        "error" to ProtectionState.error,
+                        "status" to prefs.protectionStatus(),
+                        "blocked" to prefs.getLong(PROTECTION_BLOCKED_KEY, 0),
+                        "error" to prefs.getString(PROTECTION_ERROR_KEY, null),
                     ))
                     "start" -> {
                         requestProtection()
@@ -34,7 +34,7 @@ class MainActivity : FlutterActivity() {
                         val rules = call.arguments as? String
                         if (rules == null || rules.length > MAX_RULES_LENGTH) {
                             result.error("length", "Use até 120 mil caracteres.", null)
-                        } else if (ProtectionState.status != "off") {
+                        } else if (prefs.protectionStatus() != "off") {
                             result.error("active", "Desative a proteção para salvar suas regras.", null)
                         } else {
                             val accepted = Rules(this, rules).accepted
