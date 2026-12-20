@@ -1,34 +1,34 @@
 package br.preguicadox.app
 
 import android.content.Context
+import android.content.SharedPreferences
+import br.preguicadox.dns.DomainFilter
 import br.preguicadox.dns.DomainPolicy
-import org.luaj.vm2.LuaValue
-import org.luaj.vm2.lib.jse.JsePlatform
 
 internal const val PREFS = "protecao_dns"
 internal const val RULES_KEY = "rules"
 internal const val MAX_RULES_LENGTH = 120_000
+internal const val PROTECTION_STATUS_KEY = "protection_status"
+internal const val PROTECTION_ERROR_KEY = "protection_error"
+internal const val PROTECTION_BLOCKED_KEY = "protection_blocked"
 
-/** Only the bundled script is executed. User-supplied lines are passed as strings. */
+internal fun Context.protectionStatus(): String =
+    getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PROTECTION_STATUS_KEY, "off") ?: "off"
+internal fun SharedPreferences.protectionStatus(): String =
+    getString(PROTECTION_STATUS_KEY, "off") ?: "off"
+
+/** Uses the Kotlin implementation of the shared Lua/Kotlin rule semantics on Android. */
 internal class Rules(context: Context, custom: String) : DomainPolicy {
-    private val filter: LuaValue
-    private val check: LuaValue
+    private val filter = DomainFilter()
     val accepted: Int
 
     init {
-        val lua = JsePlatform.standardGlobals()
-        val module = context.assets.open("domain_filter.lua").use {
-            lua.load(it, "@domain_filter.lua", "t", lua).call()
-        }
-        filter = module.get("new").call()
-        val add = filter.get("import")
-        check = filter.get("check")
         context.assets.open("default_rules.txt").bufferedReader().useLines { lines ->
-            lines.forEach { add.call(filter, LuaValue.valueOf(it)) }
+            lines.forEach(filter::import)
         }
-        accepted = custom.lineSequence().count { add.call(filter, LuaValue.valueOf(it)).toboolean() }
+        accepted = custom.lineSequence().count(filter::import)
     }
 
     @Synchronized
-    override fun isBlocked(domain: String): Boolean = check.call(filter, LuaValue.valueOf(domain)).toboolean()
+    override fun isBlocked(domain: String): Boolean = filter.isBlocked(domain)
 }

@@ -1,6 +1,6 @@
 # Preguiça do X
 
-Bloqueador DNS para Android 8 ou superior. Usa uma VPN local para entregar as consultas DNS do sistema ao filtro em Lua. A interface é Flutter e o serviço Android é Kotlin.
+Bloqueador DNS para Android 8 ou superior. Usa uma VPN local para filtrar consultas DNS. A interface é Flutter e o serviço Android é Kotlin.
 
 ## Uso
 
@@ -8,7 +8,7 @@ Bloqueador DNS para Android 8 ou superior. Usa uma VPN local para entregar as co
 2. Para ativar ou desativar fora do app, edite os atalhos do painel rápido e adicione **Preguiça do X**. A notificação também tem a opção **Desativar**.
 3. Para adicionar exceções ou colar regras personalizadas, desative a proteção e abra **Regras e exceções**. Depois, reative a VPN.
 
-A configuração inicial inclui uma lista curta de publicidade e rastreamento. O serviço responde localmente quando o filtro bloqueia uma consulta. As consultas permitidas seguem por DNS sobre HTTPS ao [Quad9 Secure](https://docs.quad9.net/services/), que também filtra domínios conhecidos por distribuir malware e phishing. O app mantém um contador em memória por sessão e grava apenas as regras personalizadas e a preferência de notificação. O Quad9 recebe as consultas encaminhadas.
+A configuração inicial combina uma lista local pequena com o DNS sobre HTTPS padrão da [AdGuard DNS](https://adguard-dns.io/pt_br/public-dns.html), que filtra anúncios e rastreadores. Isso amplia a cobertura de redes publicitárias usadas em sites adultos sem bloquear os próprios sites adultos. O app não usa o servidor Family, que bloquearia também conteúdo adulto. As consultas permitidas são encaminhadas à AdGuard; portanto, a AdGuard recebe os nomes consultados. O serviço VPN roda em processo separado da interface Flutter e a filtragem Android usa o núcleo Kotlin, para reduzir memória residente. A implementação Lua continua no projeto e compartilha os testes de regras.
 
 ### Formatos de regras
 
@@ -23,9 +23,10 @@ Exceções têm prioridade. O app aceita o subconjunto de regras do uBlock Origi
 
 ### Limitações desta versão
 
-- O túnel atende DNS do sistema sobre UDP em IPv4 e IPv6. Consultas que exigem TCP DNS, DNS próprio de apps, DNS privado em modo estrito e anúncios servidos no mesmo domínio do conteúdo podem ficar fora do filtro ou falhar.
-- Esta versão não tem atualização automática de listas, firewall por app ou cache próprio. O serviço usa DoH. O transporte DoT do núcleo permanece nos testes da JVM.
-- A verificação em dispositivo Android, a reconexão entre redes e o consumo de bateria e memória precisam de testes em aparelho.
+- O túnel atende DNS do sistema sobre UDP em IPv4 e IPv6. Consultas que exigem TCP DNS, DNS próprio de apps e DNS privado em modo estrito podem escapar ou falhar.
+- Filtros DNS não removem o espaço visual de anúncios e não conseguem distinguir anúncios e conteúdo quando o site serve ambos pelo mesmo domínio.
+- Esta versão não tem atualização automática de listas, firewall por app ou cache próprio. O transporte DoT do núcleo permanece nos testes da JVM.
+- A medição de memória e consumo de bateria em um celular físico ainda precisa ser feita; os testes em emulador não estimam descarga real.
 
 ## Desenvolvimento
 

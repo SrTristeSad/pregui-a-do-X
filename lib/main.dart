@@ -155,7 +155,7 @@ class _ProtectionPageState extends State<ProtectionPage>
                     const SizedBox(height: 14),
                     Text(status, style: theme.textTheme.headlineSmall),
                     const SizedBox(height: 6),
-                    const Text('VPN local com DNS sobre HTTPS via Quad9.'),
+                    const Text('VPN local com DNS filtrante criptografado da AdGuard.'),
                     const SizedBox(height: 18),
                     SizedBox(
                       width: double.infinity,
@@ -205,8 +205,9 @@ class _ProtectionPageState extends State<ProtectionPage>
             ),
             const SizedBox(height: 10),
             Text(
-              'O filtro atua sobre consultas DNS do sistema. Apps com DNS próprio '
-              'e anúncios que usam o mesmo domínio do conteúdo podem passar.',
+              'O filtro de anúncios e rastreadores também cobre redes comuns em sites adultos. '
+              'Ele não bloqueia anúncios servidos pelo mesmo domínio do conteúdo, nem anúncios '
+              'dentro da página; apps com DNS próprio também podem escapar.',
               style: theme.textTheme.bodySmall,
             ),
           ],

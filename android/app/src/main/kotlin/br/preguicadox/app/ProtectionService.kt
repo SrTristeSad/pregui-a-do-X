@@ -26,8 +26,6 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 internal object ProtectionState {
-    @Volatile var status = "off"
-    @Volatile var error: String? = null
     val blocked = AtomicLong()
 }
 
@@ -45,9 +43,12 @@ class ProtectionService : VpnService() {
     }
 
     private fun startProtection() {
-        ProtectionState.error = null
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .remove(PROTECTION_ERROR_KEY)
+            .putLong(PROTECTION_BLOCKED_KEY, 0)
+            .apply()
         ProtectionState.blocked.set(0)
-        report("starting")
+        report("starting", null)
         try {
             startForeground(NOTIFICATION_ID, notification())
             check(prepare(this) == null)
@@ -59,7 +60,9 @@ class ProtectionService : VpnService() {
 
     private fun fail(error: Exception) {
         Log.w("PreguicaDoX", "Falha ao manter a VPN DNS", error)
-        ProtectionState.error = "A VPN foi encerrada. Verifique a autorização e tente ativá-la novamente."
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString(PROTECTION_ERROR_KEY, "A VPN foi encerrada. Verifique a autorização e tente ativá-la novamente.")
+            .apply()
         stopProtection()
     }
 
@@ -81,12 +84,23 @@ class ProtectionService : VpnService() {
         session?.close()
         session = null
         stopForeground(STOP_FOREGROUND_REMOVE)
-        if (ProtectionState.status != "off") report("off")
+        saveBlockedCount()
+        if (protectionStatus() != "off") report("off")
     }
 
-    private fun report(status: String) {
-        ProtectionState.status = status
+    private fun report(status: String, error: String? = getSharedPreferences(PREFS, MODE_PRIVATE)
+        .getString(PROTECTION_ERROR_KEY, null)) {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putString(PROTECTION_STATUS_KEY, status)
+            .putLong(PROTECTION_BLOCKED_KEY, ProtectionState.blocked.get())
+            .also { edit -> if (error == null) edit.remove(PROTECTION_ERROR_KEY) else edit.putString(PROTECTION_ERROR_KEY, error) }
+            .apply()
         TileService.requestListeningState(this, ComponentName(this, ProtectionTile::class.java))
+    }
+
+    private fun saveBlockedCount() {
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+            .putLong(PROTECTION_BLOCKED_KEY, ProtectionState.blocked.get()).apply()
     }
 
     private fun notification(): Notification {
@@ -129,7 +143,10 @@ class ProtectionService : VpnService() {
                 val rules = Rules(this@ProtectionService, prefs.getString(RULES_KEY, "").orEmpty())
                 val filter = DnsFilter(DomainPolicy {
                     rules.isBlocked(it).also { hit ->
-                        if (hit && !closed) ProtectionState.blocked.incrementAndGet()
+                        if (hit && !closed) {
+                            val count = ProtectionState.blocked.incrementAndGet()
+                            if (count % 16L == 0L) saveBlockedCount()
+                        }
                     }
                 }, resolver)
                 val dns4 = InetAddress.getByName(DNS4).address

@@ -28,9 +28,11 @@ android {
         // Android uses LuaJ directly and has no Java scripting service loader.
         resources.excludes += "META-INF/services/javax.script.ScriptEngineFactory"
     }
+    androidResources {
+        noCompress += "bin"
+    }
 }
 flutter { source "../.." }
 dependencies {
-    implementation "org.luaj:luaj-jse:3.0.1"
     implementation "com.squareup.okhttp3:okhttp:4.12.0"
 }
