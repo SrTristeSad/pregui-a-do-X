@@ -65,7 +65,8 @@ public final class DnsProbe extends Instrumentation {
             lines.append("Android resolver ").append(name).append(' ');
             InetAddress[] addresses = InetAddress.getAllByName(name);
             lines.append(Arrays.toString(addresses)).append('\n');
-            return addresses.length > 0;
+            return Arrays.stream(addresses).anyMatch(address ->
+                !address.isAnyLocalAddress() && !address.isLoopbackAddress());
         } catch (UnknownHostException ex) {
             lines.append("unresolved\n");
             return false;
