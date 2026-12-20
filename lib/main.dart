@@ -178,7 +178,7 @@ class _ProtectionPageState extends State<ProtectionPage>
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.block),
-              title: const Text('Consultas bloqueadas nesta sessão'),
+              title: const Text('Bloqueios pela lista local nesta sessão'),
               trailing: Text('$_blocked', style: theme.textTheme.titleLarge),
             ),
             const Divider(),

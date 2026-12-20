@@ -28,7 +28,7 @@ public final class DnsProbe extends Instrumentation {
             "exoclick.com",
             "trafficjunky.net",
             "xapi.juicyads.com",
-            "popcash.net",
+            "popcashjs.b-cdn.net",
             "nhentai.net",
             "example.com"
         };
@@ -150,8 +150,7 @@ public final class DnsProbe extends Instrumentation {
             this.sinkholeRecords = sinkholeRecords;
         }
         boolean isBlocked() {
-            return rcode == 3 || (rcode == 0 && answerCount == 0) ||
-                (addressRecords > 0 && addressRecords == sinkholeRecords);
+            return rcode == 3 || (addressRecords > 0 && addressRecords == sinkholeRecords);
         }
     }
 }
