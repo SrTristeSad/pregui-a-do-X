@@ -11,6 +11,7 @@ internal const val MAX_RULES_LENGTH = 120_000
 internal const val PROTECTION_STATUS_KEY = "protection_status"
 internal const val PROTECTION_ERROR_KEY = "protection_error"
 internal const val PROTECTION_BLOCKED_KEY = "protection_blocked"
+internal const val PROTECTION_STATE_ACTION = "br.preguicadox.app.PROTECTION_STATE"
 
 internal fun Context.protectionStatus(): String =
     getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(PROTECTION_STATUS_KEY, "off") ?: "off"

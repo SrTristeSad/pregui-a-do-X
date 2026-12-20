@@ -95,12 +95,23 @@ class ProtectionService : VpnService() {
             .putLong(PROTECTION_BLOCKED_KEY, ProtectionState.blocked.get())
             .also { edit -> if (error == null) edit.remove(PROTECTION_ERROR_KEY) else edit.putString(PROTECTION_ERROR_KEY, error) }
             .apply()
+        broadcastState(status, error)
         TileService.requestListeningState(this, ComponentName(this, ProtectionTile::class.java))
     }
 
     private fun saveBlockedCount() {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
             .putLong(PROTECTION_BLOCKED_KEY, ProtectionState.blocked.get()).apply()
+        broadcastState(protectionStatus(), getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getString(PROTECTION_ERROR_KEY, null))
+    }
+
+    private fun broadcastState(status: String, error: String?) {
+        sendBroadcast(Intent(this, ProtectionStateReceiver::class.java)
+            .setAction(PROTECTION_STATE_ACTION)
+            .putExtra(PROTECTION_STATUS_KEY, status)
+            .putExtra(PROTECTION_BLOCKED_KEY, ProtectionState.blocked.get())
+            .putExtra(PROTECTION_ERROR_KEY, error))
     }
 
     private fun notification(): Notification {
